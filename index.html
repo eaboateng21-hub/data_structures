@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Auth Pages -->
+        <div id="authContainer" class="container">
+            <div class="auth-box">
+                <h1>Library Management System</h1>
+                <div class="role-selector">
+                    <button class="role-btn active" onclick="switchRole('student')">Student</button>
+                    <button class="role-btn" onclick="switchRole('librarian')">Librarian</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm" class="form-section active">
+                    <h2>Login</h2>
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button onclick="login()">Login</button>
+                    <p>Don't have an account? <a href="#" onclick="toggleForm()">Sign Up</a></p>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupForm" class="form-section">
+                    <h2>Sign Up</h2>
+                    <input type="text" id="signupName" placeholder="Full Name" required>
+                    <input type="email" id="signupEmail" placeholder="Email" required>
+                    <input type="password" id="signupPassword" placeholder="Password" required>
+                    <input type="password" id="signupConfirm" placeholder="Confirm Password" required>
+                    <div id="libraryTypeSection" class="library-type-section">
+                        <label for="libraryType">Library Type:</label>
+                        <select id="libraryType" required>
+                            <option value="">Select Library Type</option>
+                            <option value="Academic">Academic Library</option>
+                            <option value="Public">Public Library</option>
+                            <option value="Medical">Medical Library</option>
+                            <option value="Law">Law Library</option>
+                            <option value="Digital">Digital Library</option>
+                        </select>
+                    </div>
+                    <button onclick="signup()">Sign Up</button>
+                    <p>Already have an account? <a href="#" onclick="toggleForm()">Login</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboard" class="dashboard hidden">
+            <nav class="navbar">
+                <h2>Student Dashboard</h2>
+                <div>
+                    <span id="studentName"></span>
+                    <button onclick="logout()">Logout</button>
+                </div>
+            </nav>
+            <div class="content">
+                <div class="section">
+                    <h3>My Preferred Library</h3>
+                    <div id="libraryInfo" class="library-info"></div>
+                </div>
+                <div class="section">
+                    <h3>Search Books</h3>
+                    <div class="search-form">
+                        <input type="text" id="bookSearch" placeholder="Enter book title or first 3-5 letters...">
+                        <button onclick="searchBookByTitle()">Search</button>
+                        <button onclick="clearSearch()">Clear</button>
+                    </div>
+                    <div id="searchResult"></div>
+                </div>
+                <div class="section">
+                    <h3>Available Content</h3>
+                    <div class="content-tabs">
+                        <button class="tab-btn active" onclick="showAvailableContent('books')">Books</button>
+                        <button class="tab-btn" onclick="showAvailableContent('documents')">Documents</button>
+                    </div>
+                    <div id="availableBooks" class="content-display books-grid"></div>
+                    <div id="availableDocuments" class="content-display documents-list hidden"></div>
+                </div>
+                <div class="section">
+                    <h3>My Borrowed Items</h3>
+                    <div id="myBooks" class="books-list"></div>
+                </div>
+                <div class="section">
+                    <h3>Request Queue</h3>
+                    <div id="requestQueue" class="queue-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Viewer Modal -->
+        <div id="documentViewer" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="docViewerTitle">Document Viewer</h3>
+                    <div id="timeRemaining">Time remaining: <span id="timeLeft"></span></div>
+                    <button onclick="closeDocumentViewer()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="docViewerContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Librarian Dashboard -->
+        <div id="librarianDashboard" class="dashboard hidden">
+            <nav class="navbar">
+                <h2>Librarian Dashboard</h2>
+                <div>
+                    <span id="librarianName"></span>
+                    <button onclick="logout()">Logout</button>
+                </div>
+            </nav>
+            <div class="content">
+                <div class="section">
+                    <h3>My Library</h3>
+                    <div id="librarianInfo" class="library-info"></div>
+                </div>
+                <div class="section">
+                    <h3>Book Settings</h3>
+                    <div class="document-settings">
+                        <label for="bookTimeLimit">Book Borrowing Time Limit:</label>
+                        <input type="number" id="bookTimeLimit" min="1" max="999" value="7">
+                        <select id="bookTimeUnit">
+                            <option value="minutes">Minutes</option>
+                            <option value="hours">Hours</option>
+                            <option value="days" selected>Days</option>
+                        </select>
+                        <button onclick="setBookTimeLimit()">Set Time Limit</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>Document Settings</h3>
+                    <div class="document-settings">
+                        <label for="viewTimeLimit">Document View Time Limit:</label>
+                        <input type="number" id="viewTimeLimit" min="1" max="999" value="10">
+                        <select id="timeUnit">
+                            <option value="minutes">Minutes</option>
+                            <option value="hours">Hours</option>
+                            <option value="days">Days</option>
+                        </select>
+                        <button onclick="setViewTimeLimit()">Set Time Limit</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>Add Content</h3>
+                    <div class="add-content-form">
+                        <div class="content-type-selector">
+                            <label><input type="radio" name="contentType" value="book" checked> Book</label>
+                            <label><input type="radio" name="contentType" value="document"> Document</label>
+                        </div>
+                        
+                        <div id="bookFields" class="content-fields">
+                            <input type="text" id="bookTitle" placeholder="Book Title" required>
+                            <input type="text" id="bookAuthor" placeholder="Author" required>
+                            <input type="number" id="bookCopies" placeholder="Number of Copies" required>
+                        </div>
+                        
+                        <div id="documentFields" class="content-fields hidden">
+                            <input type="text" id="docTitle" placeholder="Document Title" required>
+                            <input type="text" id="docType" placeholder="Document Type (PDF, DOC, etc.)" required>
+                            <input type="file" id="docFile" accept=".pdf,.doc,.docx,.txt,.jpg,.png" title="Supported formats: PDF, DOCX, DOC, TXT, JPG, PNG">
+                            <textarea id="docDescription" placeholder="Description (optional)"></textarea>
+                        </div>
+                        
+                        <button onclick="addContent()">Add Content</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>My Content</h3>
+                    <div class="content-tabs">
+                        <button class="tab-btn active" onclick="showContent('books')">Books</button>
+                        <button class="tab-btn" onclick="showContent('documents')">Documents</button>
+                    </div>
+                    <div id="allBooks" class="content-display books-list"></div>
+                    <div id="allDocuments" class="content-display documents-list hidden"></div>
+                </div>
+                <div class="section">
+                    <h3>Pending Requests</h3>
+                    <div id="pendingRequests" class="request-display queue-list"></div>
+                    <div id="pendingDocRequests" class="request-display queue-list hidden"></div>
+                </div>
+                <div class="section">
+                    <h3>Approval Records</h3>
+                    <div id="approvalRecords" class="records-list"></div>
+                </div>
+                    <div id="allBooks" class="content-display books-list"></div>
+                    <div id="allDocuments" class="content-display documents-list hidden"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="library.js"></script>
+</body>
+</html>
